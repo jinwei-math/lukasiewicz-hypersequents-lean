@@ -1,2 +1,2 @@
 import Wei.Soundness
-import Wei.Atomic
+import Wei.AtomicHyper
