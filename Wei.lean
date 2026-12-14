@@ -1,2 +1,1 @@
-import Wei.Propositional
-import Wei.Herbrand
+import Wei.Search

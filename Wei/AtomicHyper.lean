@@ -118,8 +118,8 @@ private theorem aggregate_value (v : α → Interval) (s : Row α) (ts : List (R
     simp [aggregate, joinVal, ih]
 
 /-- Completeness for arbitrary finite hypersequents of propositional atoms and bottom. -/
-theorem hyper_complete (rows : List (Row α)) (valid : Valid (rows.map (Row.toSequent letter))) :
-    Derives (rows.map (Row.toSequent letter)) := by
+theorem hyper_substitute (i : α → Formula L V) (rows : List (Row α)) (valid : Valid (rows.map (Row.toSequent letter))) :
+    Derives (rows.map (Row.toSequent i)) := by
   classical
   let vars := rows.flatMap (fun r => (r.left ++ r.right).filterMap id)
   have lookup (r : Row α) (hr : r ∈ rows) (v : α → Interval) :
@@ -151,7 +151,7 @@ theorem hyper_complete (rows : List (Row α)) (valid : Valid (rows.map (Row.toSe
   cases ts with
   | nil => contradiction
   | cons s ts =>
-    apply derive_certificate letter rows s ts hs
+    apply derive_certificate i rows s ts hs
     intro w hw
     let v : α → Interval := fun a => ⟨w a, Nat.cast_nonneg _, by exact_mod_cast hw a⟩
     have eqWeight (ys : List (Atom α)) : total v ys = (weight w ys : ℝ) := by
@@ -162,5 +162,8 @@ theorem hyper_complete (rows : List (Row α)) (valid : Valid (rows.map (Row.toSe
     rw [← aggregate_value, value, eqWeight, eqWeight] at small
     exact_mod_cast (sub_nonpos.mp small)
 
-end Wei.Atomic
+theorem hyper_complete (rows : List (Row α)) (valid : Valid (rows.map (Row.toSequent letter))) :
+    Derives (rows.map (Row.toSequent letter)) :=
+  hyper_substitute letter rows valid
 
+end Wei.Atomic
