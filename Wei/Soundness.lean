@@ -32,9 +32,8 @@ private theorem score_lift (M : Model L) (ρ : V → M.Carrier) (m : M.Carrier) 
   simp [Sequent.score, Sequent.liftVars, List.map_map, Function.comp_def,
     Formula.eval_subst, Term.eval]
 
-theorem Derives.sound (d : Derives h) (M : Model L) (ρ : V → M.Carrier)
-    (hType : h = (h : Hyper L V) := rfl) : Holds M ρ h := by
-  clear hType
+theorem Derives.sound {L : Language} {V : Type} {h : Hyper L V} (d : Derives h)
+    (M : Model L) (ρ : V → M.Carrier) : Holds M ρ h := by
   induction d with
   | id => simp [Holds, Sequent.score]
   | empty => simp [Holds, Sequent.score]
@@ -43,8 +42,9 @@ theorem Derives.sound (d : Derives h) (M : Model L) (ρ : V → M.Carrier)
     obtain ⟨s, hs, good⟩ := ih ρ
     exact ⟨s, perm.mem_iff.mp hs, good⟩
   | permute pl pr _ ih =>
-    rw [holds_cons] at *
-    simpa [Sequent.score, (pl.map _).sum_eq, (pr.map _).sum_eq] using ih ρ
+    specialize ih ρ
+    rw [holds_cons] at ih ⊢
+    simpa [Sequent.score, (pl.map _).sum_eq, (pr.map _).sum_eq] using ih
   | contract _ ih => simpa only [holds_cons, or_self_left] using ih ρ
   | weaken _ ih => exact (holds_cons ..).2 (.inr (ih ρ))
   | split _ ih =>
@@ -58,7 +58,7 @@ theorem Derives.sound (d : Derives h) (M : Model L) (ρ : V → M.Carrier)
     grind
   | weakenL _ ih =>
     specialize ih ρ
-    rename_i a
+    rename_i a _
     have := (a.eval_mem M ρ).1
     simp only [holds_cons, Sequent.score, List.map_cons, List.sum_cons] at *
     grind
@@ -70,7 +70,7 @@ theorem Derives.sound (d : Derives h) (M : Model L) (ρ : V → M.Carrier)
     specialize ih₁ ρ
     specialize ih₂ ρ
     simp only [holds_cons, Sequent.score, List.map_cons, List.sum_cons, Formula.eval] at *
-    grind [max_def]
+    grind
   | exR _ ih =>
     specialize ih ρ
     rename_i a t _
@@ -99,4 +99,12 @@ theorem Derives.sound (d : Derives h) (M : Model L) (ρ : V → M.Carrier)
     simp only [Sequent.score, List.map_cons, List.sum_cons, Formula.eval] at *
     linarith
 
+/-- The soundness direction of the approximate completeness equivalence. -/
+theorem valid_of_approx_derivable (h : Hyper L Empty)
+    (d : ∀ n : Nat, 0 < n → Derives (approximate h n)) : Valid h :=
+  (valid_iff_approx h).2 (fun n hn M => (d n hn).sound M Empty.elim)
+
 end Wei
+
+
+
