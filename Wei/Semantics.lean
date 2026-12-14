@@ -1,5 +1,5 @@
 import Wei.Calculus
-import Mathlib.Data.Real.Archimedean
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -96,9 +96,9 @@ theorem valid_iff_approx (h : Hyper L Empty) :
       rw [Nat.cast_add_one]
       linarith
     obtain ⟨_, hs, small⟩ := allApprox (k+1) (Nat.zero_lt_succ _) M
-    obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hs
+    obtain ⟨s, hsOrig, rfl⟩ := List.mem_map.mp (show _ ∈ h.map (fun s => s.approx (k+1)) from hs)
     rw [Sequent.score_approx] at small
-    have := mul_le_mul_of_nonneg_left (lower s hs) (Nat.cast_nonneg (α := ℝ) (k+1))
+    have := mul_le_mul_of_nonneg_left (lower s hsOrig) (Nat.cast_nonneg (α := ℝ) (k+1))
     linarith
 
 /-- The assertion of Theorem 4.15. -/
@@ -106,3 +106,4 @@ def ApproximateCompleteness (L : Language) : Prop :=
   ∀ h : Hyper L Empty, Valid h → ∀ n : Nat, 0 < n → Derives (approximate h n)
 
 end Wei
+
