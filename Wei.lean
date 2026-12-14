@@ -1,2 +1,1 @@
-import Wei.Soundness
-import Wei.AtomicHyper
+import Wei.Propositional
