@@ -1,6 +1,6 @@
 name = "lean_starter"
 version = "0.1.0"
-defaultTargets = ["hello", "Wei"]
+defaultTargets = ["hello", "Wei", "Audit"]
 
 [[lean_exe]]
 name = "hello"
@@ -9,6 +9,9 @@ root = "Main"
 
 [[lean_lib]]
 name = "Wei"
+
+[[lean_lib]]
+name = "Audit"
 
 [[require]]
 name = "mathlib"

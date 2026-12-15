@@ -10,11 +10,10 @@ Open this directory in VS Code with the Lean 4 extension. The toolchain and math
 
 ```sh
 lake exe cache get
-lake build Wei
-lake env lean Audit.lean
+lake build
 ```
 
-[Audit.lean](Audit.lean) checks that the Herbrand argument, the drinker example and Corollaries 4.16–4.18 load without the saturation and countermodel theorems. It checks the transitive axiom dependencies of the selected results against `propext`, `Classical.choice` and `Quot.sound`.
+The default build includes [Audit.lean](Audit.lean). To repeat the audit separately, run `lake env lean Audit.lean`. It checks that the Herbrand argument, the drinker example and Corollaries 4.16–4.18 load without the saturation and countermodel theorems. It checks the transitive axiom dependencies of the selected results against `propext`, `Classical.choice` and `Quot.sound`.
 
 ## The Herbrand argument
 
