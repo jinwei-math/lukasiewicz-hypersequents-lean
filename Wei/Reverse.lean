@@ -18,7 +18,8 @@ def FreshAt (x : U L) (h : Hyper L (U L)) : Prop :=
 
 inductive Marked {L : Language} : Family L → Family L → Prop
   | exL : Marked ((⟨.ex a :: l,r⟩ :: h) :: F)
-      ((⟨a.inst (.var (tag ((⟨.ex a :: l,r⟩ :: h) :: F))) :: l,r⟩ :: h) :: F)
+      ((⟨a.inst (.var (tag ((⟨.ex a :: l,r⟩ :: h) :: F))) :: l,r⟩ :: h) ::
+        sync (.exL a (tag ((⟨.ex a :: l,r⟩ :: h) :: F))) F)
 
 theorem marked_unique {P F G : Family L} (d : Marked P F) (e : Marked P G) : F = G := by
   cases d
@@ -44,6 +45,19 @@ private theorem instance_fresh (s : Sequent L (U L)) (a : Formula L (Option (U L
     fresh.1.1, fresh.1.2, fresh.2]
   simp [abstractAt,ne]
 
+private theorem keep_fresh {a : Formula L (Option (U L))} {x y : U L}
+    {p : Hyper L (U L)} {C : Family L} (d : Acts (.exL a y) p C)
+    (ne : y ≠ x) (fresh : FreshAt x p) : ∀ c ∈ C, FreshAt x c := by
+  cases d with
+  | skip => simpa using fresh
+  | exL =>
+    intro c hc
+    obtain rfl := List.mem_singleton.mp hc
+    intro s hs
+    rcases List.mem_cons.mp hs with rfl | rest
+    · exact instance_fresh ⟨_,_⟩ a y x ne (fresh _ (.head _))
+    · exact fresh s (.tail _ rest)
+
 /-- At a marked child, only the newly introduced name can occur at or
 above the parent's stage. -/
 theorem marked_fresh {P F : Family L} (d : Marked P F) {x : U L}
@@ -59,7 +73,40 @@ theorem marked_fresh {P F : Family L} (d : Marked P F) {x : U L}
       rcases List.mem_cons.mp hs with rfl | rest
       · exact instance_fresh ⟨l,r⟩ a _ x ne (original _ (.head _) _ (.head _))
       · exact original _ (.head _) s (.tail _ rest)
-    · exact original g (.tail _ old)
+    · obtain ⟨p,hp,hg⟩ := List.mem_flatMap.mp old
+      exact keep_fresh (acts _ p) ne (original p (.tail _ hp)) g hg
+
+/-- All affected paths use the same parameter. Its freshness in the parent
+family follows from its stage, leaving only the external side to check. -/
+private def Ready (op : Action L) (P : Family L) (side : Hyper L (U L)) : Prop :=
+  ∀ {a x}, op = .exL a x → x = tag P ∧ FreshAt x side
+
+private theorem reverse_action {op : Action L} {P C : Family L}
+    {p side : Hyper L (U L)} (d : Acts op p C) (hp : p ∈ P) (ready : Ready op P side)
+    (n : Nat) (all : ∀ c ∈ C, Derives (approximate c n ++ side)) :
+    Derives (approximate p n ++ side) := by
+  cases d with
+  | skip => exact all _ (.head _)
+  | impL => exact ApproxImp.impL n (all _ (.head _))
+  | impR => exact ApproxImp.impR n (all _ (.head _)) (all _ (.tail _ (.head _)))
+  | exR => exact approx_exR ⟨_,_⟩ _ _ _ n (all _ (.head _))
+  | exL =>
+    obtain ⟨rfl,fresh⟩ := ready rfl
+    rename_i a l r h
+    have principal := tag_bound P _ hp _ (.head _) (tag P) le_rfl
+    have original : FreshAt (tag P) h := fun s hs => tag_bound P _ hp s (.tail _ hs) _ le_rfl
+    apply close_skolem ⟨l,r⟩ a (approximate h n ++ side) (tag P) n principal _ (all _ (.head _))
+    intro s hs
+    exact (List.mem_append.mp hs).elim (fresh_approx n original s) (fresh s)
+
+private theorem reverse_level {op : Action L} {p : Hyper L (U L)} {C : Family L}
+    (d : Acts op p C) (tail : Family L) (n : Nat) (side : Hyper L (U L))
+    (ready : Ready op (p :: tail) side) : Back n (p :: tail) (C ++ sync op tail) side := by
+  intro g hg all
+  rcases List.mem_cons.mp hg with rfl | mem
+  · exact reverse_action d (.head _) ready n (fun c hc => all c (List.mem_append_left _ hc))
+  · apply reverse_action (acts op g) (.tail _ mem) ready n
+    exact fun c hc => all c (List.mem_append_right _ (List.mem_flatMap.mpr ⟨g,mem,hc⟩))
 
 /-- Reconstruct the parent in any fixed surrounding context, with a
 freshness requirement only when the principal rule binds a parameter. -/
@@ -80,34 +127,21 @@ theorem reverse_step {P F : Family L} (d : Step tag P F) (n : Nat) :
     rcases List.mem_cons.mp hg with rfl | mem
     · exact ApproxImp.permute n pl.symm pr.symm (all _ (.head _))
     · exact all g (.tail _ mem)
-  | impL =>
-    left
-    intro side g hg all
-    rcases List.mem_cons.mp hg with rfl | mem
-    · exact ApproxImp.impL n (all _ (.head _))
-    · exact all g (.tail _ mem)
-  | impR =>
-    left
-    intro side g hg all
-    rcases List.mem_cons.mp hg with rfl | mem
-    · exact ApproxImp.impR n (all _ (.head _)) (all _ (.tail _ (.head _)))
-    · exact all g (.tail _ (.tail _ mem))
+  | @impL a b l r h F =>
+    exact .inl (fun side => reverse_level (op := .impL a b) .impL F n side (by
+      intro _ _ eq; cases eq))
+  | @impR l a b r h F =>
+    exact .inl (fun side => reverse_level (op := .impR a b) .impR F n side (by
+      intro _ _ eq; cases eq))
   | @exR l a r h F t =>
-    left
-    intro side g hg all
-    rcases List.mem_cons.mp hg with rfl | mem
-    · exact approx_exR ⟨l,r⟩ a t _ n (all _ (.head _))
-    · exact all g (.tail _ mem)
+    exact .inl (fun side => reverse_level (op := .exR a t) .exR F n side (by
+      intro _ _ eq; cases eq))
   | @exL a l r h F =>
-    refine .inr ⟨.exL,fun side fresh g hg all => ?_⟩
-    rcases List.mem_cons.mp hg with rfl | mem
-    · let P : Family L := (⟨.ex a :: l,r⟩ :: h) :: F
-      have principal := tag_bound P _ (.head _) _ (.head _) (tag P) le_rfl
-      have other : FreshAt (tag P) h :=
-        fun s hs => tag_bound P _ (.head _) s (.tail _ hs) _ le_rfl
-      apply close_skolem ⟨l,r⟩ a (approximate h n ++ side) (tag P) n principal _ (all _ (.head _))
-      intro s hs
-      exact (List.mem_append.mp hs).elim (fresh_approx n other s) (fresh s)
-    · exact all g (.tail _ mem)
+    let P : Family L := (⟨.ex a :: l,r⟩ :: h) :: F
+    refine .inr ⟨.exL,fun side fresh => ?_⟩
+    apply reverse_level (op := .exL a (tag P)) .exL F n side
+    intro _ _ eq
+    cases eq
+    exact ⟨rfl,fresh⟩
 
 end Wei.Reconstruction

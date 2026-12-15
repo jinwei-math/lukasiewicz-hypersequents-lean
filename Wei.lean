@@ -1,5 +1,7 @@
 import Wei.Choice
 import Wei.Original
+import Wei.Drinker
+import Wei.Conclusion
 import Wei.Formula
 import Wei.Infinitary
 
@@ -9,6 +11,8 @@ import Wei.Infinitary
 Jin Wei, arXiv:2412.04843. Import this module to access the results below.
 
 * Theorem 3.3 — `Wei.Propositional.valid_iff_derivable`.
+* Section 4, Example 1 — `Wei.Drinker.derive_chain` for the chain of n
+  witnesses and `Wei.Drinker.direct_drinker` for direct reconstruction.
 * Theorem 4.5 — `Wei.Herbrand.uniform_witnesses` and
   `Wei.Herbrand.approximate_leaves` for quantifier-free families.
 * Theorem 4.15 — `Wei.Reconstruction.valid_iff_approx_with_parameter`

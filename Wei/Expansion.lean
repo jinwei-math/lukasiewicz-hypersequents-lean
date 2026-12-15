@@ -1,4 +1,4 @@
-import Wei.Frontier
+import Wei.SharedRight
 
 /-! Terminating expansion of one family in a single free term interpretation.
 At each step we may focus any non-atomic occurrence. The strict semantic
@@ -62,25 +62,90 @@ private theorem eval_instance (M : Model L) (ρ : U L → M.Carrier)
   funext v
   cases v <;> rfl
 
-private theorem choose_term {M : Model L} {ρ : U L → M.Carrier} {ε : ℝ}
-    (onto : Function.Surjective (fun t : Term L (U L) => t.eval M ρ))
-    {a : Formula L (Option (U L))} {l r : List (Formula L (U L))} {h : Hyper L (U L)}
-    (good : Search.Below M ρ (⟨l,.ex a :: r⟩ :: h) ε) :
-    ∃ t, Search.Below M ρ (⟨l,a.inst t :: r⟩ :: h) ε := by
-  simp only [below_cons] at good ⊢
-  rcases good with good | tail
-  · by_contra! no
-    have lower (m : M.Carrier) :
-        ε + (l.map (Formula.eval M ρ)).sum - (r.map (Formula.eval M ρ)).sum ≤
-          a.eval M (fun v => v.elim m ρ) := by
-      obtain ⟨t,rfl⟩ := onto m
-      have fail := (no t).1
-      simp only [Sequent.score, List.map_cons, List.sum_cons, eval_instance] at fail
-      linarith
-    have bound := le_ciInf lower
-    simp only [Sequent.score, List.map_cons, List.sum_cons, Formula.eval] at good
-    linarith
-  · exact ⟨.var default,.inr tail⟩
+section Bounds
+variable {a b : Formula L (U L)} {l r : List (Formula L (U L))}
+  {h : Hyper L (U L)} {body : Formula L (Option (U L))}
+
+private theorem impL_lt :
+    branchWeight (⟨b :: l,a :: r⟩ :: ⟨l,r⟩ :: h) <
+      branchWeight (⟨.imp a b :: l,r⟩ :: h) := by
+  simp only [branchWeight, weight, List.map_cons, List.sum_cons, connectives, ← Nat.add_assoc]
+  apply Nat.pow_lt_pow_right (by decide)
+  apply Nat.add_lt_add_right
+  apply two_smaller <;> omega
+
+private theorem impR_lt :
+    branchWeight (⟨a :: l,b :: r⟩ :: h) + branchWeight (⟨l,r⟩ :: h) <
+      branchWeight (⟨l,.imp a b :: r⟩ :: h) := by
+  simp only [branchWeight, weight, List.map_cons, List.sum_cons, connectives, ← Nat.add_assoc]
+  apply two_smaller <;> apply Nat.add_lt_add_right <;>
+    apply Nat.pow_lt_pow_right (by decide) <;> omega
+
+private theorem exL_lt (t : Term L (U L)) :
+    branchWeight (⟨body.inst t :: l,r⟩ :: h) < branchWeight (⟨.ex body :: l,r⟩ :: h) := by
+  simp only [branchWeight, weight, List.map_cons, List.sum_cons, Formula.inst, connectives,
+    connectives_subst]
+  apply Nat.pow_lt_pow_right (by decide)
+  apply Nat.add_lt_add_right
+  apply Nat.pow_lt_pow_right (by decide)
+  omega
+
+private theorem exR_lt (t : Term L (U L)) :
+    branchWeight (⟨l,body.inst t :: r⟩ :: h) < branchWeight (⟨l,.ex body :: r⟩ :: h) := by
+  simp only [branchWeight, weight, List.map_cons, List.sum_cons, Formula.inst, connectives,
+    connectives_subst]
+  apply Nat.pow_lt_pow_right (by decide)
+  apply Nat.add_lt_add_right
+  apply Nat.pow_lt_pow_right (by decide)
+  omega
+
+private theorem acts_le {op : Action L} {G : Family L} (d : Acts op h G) :
+    measure G ≤ branchWeight h := by
+  cases d <;> simp only [measure, List.map_cons, List.map_nil, List.sum_cons,
+    List.sum_nil, Nat.add_zero]
+  · exact le_rfl
+  · exact impL_lt.le
+  · exact impR_lt.le
+  · exact (exL_lt _).le
+  · exact (exR_lt _).le
+
+private theorem sync_le (op : Action L) (F : Family L) : measure (sync op F) ≤ measure F := by
+  induction F with
+  | nil => exact le_rfl
+  | cons g F ih =>
+    simp only [sync, List.flatMap_cons, measure, List.map_append, List.sum_append,
+      List.map_cons, List.sum_cons]
+    exact Nat.add_le_add (acts_le (acts op g)) ih
+end Bounds
+
+/-- All but the right existential preserve the strict bound without
+choosing a near-minimizer. The same action runs across all paths. -/
+private theorem preserve {M : Model L} {ρ : U L → M.Carrier} {ε : ℝ}
+    (op : Action L) (safe : ∀ a t, op ≠ .exR a t)
+    {F : Family L} (good : GoodAt M ρ ε F) : GoodAt M ρ ε (sync op F) := by
+  intro g hg
+  obtain ⟨h,hh,mem⟩ := List.mem_flatMap.mp hg
+  have one := good h hh
+  have local_step : ∀ G, Acts op h G → ∀ u ∈ G, Search.Below M ρ u ε := by
+    intro G step
+    cases step with
+    | skip => simpa only [List.forall_mem_singleton] using one
+    | impL | impR =>
+      simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true,
+        below_cons, Sequent.score, List.map_cons, List.sum_cons, Formula.eval] at *
+      grind
+    | @exL a x l r tail =>
+      have bound : (Formula.ex a).eval M ρ ≤ (a.inst (.var x)).eval M ρ := by
+        rw [eval_instance, Formula.eval]
+        apply ciInf_le
+        refine ⟨0, ?_⟩
+        rintro _ ⟨m,rfl⟩
+        exact (a.eval_mem ..).1
+      simp only [List.forall_mem_singleton, below_cons, Sequent.score,
+        List.map_cons, List.sum_cons] at one ⊢
+      grind
+    | exR => exact (safe _ _ rfl).elim
+  exact local_step _ (acts op h) g mem
 
 private def Progress (name : Family L → U L) (M : Model L) (ρ : U L → M.Carrier)
     (ε : ℝ) (F : Family L) :=
@@ -102,32 +167,17 @@ private theorem left_progress (name : Family L → U L) {M : Model L} {ρ : U L 
   | bot => exact (complex .bot).elim
   | imp a b =>
     refine ⟨_,.single .impL,?_,?_⟩
-    · simp only [measure, branchWeight, weight, List.map_cons, List.sum_cons,
-        connectives, ← Nat.add_assoc, Nat.add_lt_add_iff_right]
-      apply Nat.pow_lt_pow_right (by decide)
-      apply Nat.add_lt_add_right
-      apply two_smaller <;> omega
-    · simp only [good_cons, below_cons, Sequent.score, List.map_cons, List.sum_cons,
-        Formula.eval] at good ⊢
-      grind
+    · simp only [measure, List.map_cons, List.sum_cons]
+      exact Nat.add_lt_add_of_lt_of_le impL_lt (sync_le _ _)
+    · simpa only [sync, List.flatMap_cons, children, ite_true, List.singleton_append] using
+        preserve (.impL a b) (by intro _ _ eq; cases eq) good
   | ex a =>
     refine ⟨_,.single .exL,?_,?_⟩
-    · simp only [measure, branchWeight, weight, List.map_cons, List.sum_cons, Formula.inst,
-        connectives, connectives_subst, Nat.add_lt_add_iff_right]
-      apply Nat.pow_lt_pow_right (by decide)
-      apply Nat.add_lt_add_right
-      apply Nat.pow_lt_pow_right (by decide)
-      omega
-    · let t : Term L (U L) := .var (name ((⟨.ex a :: l,r⟩ :: h) :: F))
-      have bound : (Formula.ex a).eval M ρ ≤ (a.inst t).eval M ρ := by
-        rw [eval_instance, Formula.eval]
-        apply ciInf_le
-        refine ⟨0, ?_⟩
-        rintro _ ⟨m,rfl⟩
-        exact (a.eval_mem ..).1
-      simp only [good_cons, below_cons, Sequent.score, List.map_cons, List.sum_cons] at good ⊢
-      unfold t at bound
-      grind
+    · simp only [measure, List.map_cons, List.sum_cons]
+      exact Nat.add_lt_add_of_lt_of_le (exL_lt _) (sync_le _ _)
+    · let x := name ((⟨.ex a :: l,r⟩ :: h) :: F)
+      simpa only [sync, List.flatMap_cons, children, ite_true, List.singleton_append] using
+        preserve (.exL a x) (by intro _ _ eq; cases eq) good
 
 private theorem right_progress (name : Family L → U L) {M : Model L} {ρ : U L → M.Carrier}
     (onto : Function.Surjective (fun t : Term L (U L) => t.eval M ρ))
@@ -140,23 +190,20 @@ private theorem right_progress (name : Family L → U L) {M : Model L} {ρ : U L
   | bot => exact (complex .bot).elim
   | imp a b =>
     refine ⟨_,.single .impR,?_,?_⟩
-    · simp only [measure, branchWeight, weight, List.map_cons, List.sum_cons,
-        connectives, ← Nat.add_assoc, Nat.add_lt_add_iff_right]
-      apply two_smaller <;> apply Nat.add_lt_add_right <;>
-        apply Nat.pow_lt_pow_right (by decide) <;> omega
-    · simp only [good_cons, below_cons, Sequent.score, List.map_cons, List.sum_cons,
-        Formula.eval] at good ⊢
-      grind
+    · simp only [measure, List.map_cons, List.sum_cons, ← Nat.add_assoc]
+      exact Nat.add_lt_add_of_lt_of_le impR_lt (sync_le _ _)
+    · simpa only [sync, List.flatMap_cons, children, ite_true, List.cons_append, List.nil_append] using
+        preserve (.impR a b) (by intro _ _ eq; cases eq) good
   | ex a =>
-    obtain ⟨head,tail⟩ := good_cons.mp good
-    obtain ⟨t,child⟩ := choose_term onto head
-    refine ⟨_,.single (.exR t),?_,good_cons.mpr ⟨child,tail⟩⟩
-    simp only [measure, branchWeight, weight, List.map_cons, List.sum_cons, Formula.inst,
-      connectives, connectives_subst, Nat.add_lt_add_iff_right]
-    apply Nat.pow_lt_pow_right (by decide)
-    apply Nat.add_lt_add_right
-    apply Nat.pow_lt_pow_right (by decide)
-    omega
+    obtain ⟨t,choice⟩ := shared_right onto a _ good
+    refine ⟨_,.single (.exR t),?_,?_⟩
+    · simp only [measure, List.map_cons, List.sum_cons]
+      exact Nat.add_lt_add_of_lt_of_le (exR_lt _) (sync_le _ _)
+    · have step : GoodAt M ρ ε (sync (.exR a t) ((⟨l,.ex a :: r⟩ :: h) :: F)) := by
+        intro g hg
+        obtain ⟨u,hu,mem⟩ := List.mem_flatMap.mp hg
+        exact choice u hu g mem
+      simpa only [sync, List.flatMap_cons, children, ite_true, List.singleton_append] using step
 
 private theorem progress (name : Family L → U L) {M : Model L} {ρ : U L → M.Carrier}
     (onto : Function.Surjective (fun t : Term L (U L) => t.eval M ρ))

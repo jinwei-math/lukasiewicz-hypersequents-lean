@@ -1,4 +1,4 @@
-import Wei.Conclusion
+import Wei.Original
 
 /-! Corollary 4.16. We use zero for truth, as in Definition 2.3.
 The proof that the sequent approximations imply the formula approximations
@@ -95,7 +95,7 @@ theorem corollary_4_16 (a : Formula L Empty) :
   have first : (∀ M : Model L, a.eval M Empty.elim = 0) ↔
       ∀ n : Nat, 0 < n → Derives (approximate (goal b) n) := by
     change _ ↔ ∀ n : Nat, 0 < n → Derives (approximate ((goal a).map Sequent.liftVars) n)
-    rw [← valid_iff_approx_with_parameter]
+    rw [← Reconstruction.valid_iff_approx_with_parameter]
     simp [Valid,Holds,goal,Sequent.score]
     exact forall_congr' (fun M => ⟨fun h => h.le,fun h => le_antisymm h (a.eval_mem ..).1⟩)
   refine ⟨first,fun valid => formula_of_sequents b (first.mp valid),fun d M => ?_⟩
@@ -115,7 +115,7 @@ theorem corollary_4_16_closed [Nonempty (Term L Empty)] (a : Formula L Empty) :
       ∀ n : Nat, Derives (goal (a.oplus (a.power n)))) := by
   have first : (∀ M : Model L, a.eval M Empty.elim = 0) ↔
       ∀ n : Nat, 0 < n → Derives (approximate (goal a) n) := by
-    rw [← valid_iff_approx_derivable]
+    rw [← Reconstruction.valid_iff_approx_derivable]
     simp [Valid,Holds,goal,Sequent.score]
     exact forall_congr' (fun M => ⟨fun h => h.le,fun h => le_antisymm h (a.eval_mem ..).1⟩)
   exact ⟨first,fun valid => formula_of_sequents a (first.mp valid),

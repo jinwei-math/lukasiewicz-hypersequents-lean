@@ -1,4 +1,4 @@
-import Wei.Conclusion
+import Wei.Original
 
 /-! Corollaries 4.17 and 4.18 of arXiv:2412.04843. The approximation rule
 can be used at any depth. The Boolean index enables the cut rule for
@@ -129,7 +129,7 @@ theorem Proof.sound (d : Proof allowCut h) (M : Model L) (ρ : V → M.Carrier) 
 /-- Corollary 4.17. A single final approximation rule suffices. -/
 theorem complete [Nonempty (Term L Empty)] (g : Hyper L Empty) :
     Valid g ↔ Proof false g :=
-  ⟨fun valid => .apx (fun n hn => .finite (approximate_completeness L g valid n hn)),
+  ⟨fun valid => .apx (fun n hn => .finite (Reconstruction.approximate_completeness L g valid n hn)),
     fun proof M => proof.sound M Empty.elim⟩
 
 /-- Corollary 4.18. Even nested cuts can be omitted from a proof of a
@@ -150,7 +150,7 @@ private theorem valid_of_lifted {g : Hyper L Empty}
 /-- The parameter convention works for every signature. -/
 theorem complete_with_spare (g : Hyper L Empty) :
     Valid g ↔ Proof false (g.map Sequent.liftVars) :=
-  ⟨fun valid => .apx (fun n hn => .finite (complete_with_parameter g valid n hn)),
+  ⟨fun valid => .apx (fun n hn => .finite (Reconstruction.complete_with_parameter g valid n hn)),
     valid_of_lifted⟩
 
 theorem cut_admissible_with_spare {g : Hyper L Empty}
