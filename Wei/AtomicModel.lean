@@ -8,12 +8,12 @@ namespace Wei.Henkin
 
 variable {L : Language} {U : Type}
 
-private structure Key (L : Language) (U : Type) where
+structure Key (L : Language) (U : Type) where
   arity : Nat
   symbol : L.pred arity
   args : Fin arity → Term L U
 
-private abbrev Assignment (L : Language) (U : Type) := Key L U → Herbrand.Truth
+abbrev Assignment (L : Language) (U : Type) := Key L U → Herbrand.Truth
 
 private def Key.asFormula (a : Key L U) : Formula L U := .atom a.symbol a.args
 
@@ -24,7 +24,7 @@ private def encode : Formula L U → Atomic.Atom (Key L U)
 private def asRow (s : Sequent L U) : Atomic.Row (Key L U) :=
   ⟨s.lhs.map encode, s.rhs.map encode⟩
 
-private def IsAtomic (s : Sequent L U) := ∀ a ∈ s.lhs ++ s.rhs, AtomicFormula a
+def IsAtomic (s : Sequent L U) := ∀ a ∈ s.lhs ++ s.rhs, AtomicFormula a
 
 private theorem asRow_inverse {s : Sequent L U} (q : IsAtomic s) :
     (asRow s).toSequent Key.asFormula = s := by
@@ -39,7 +39,7 @@ private theorem asRow_inverse {s : Sequent L U} (q : IsAtomic s) :
   exact congrArg₂ Sequent.mk (side s.lhs (fun a ha => q a (by simp [ha])))
     (side s.rhs (fun a ha => q a (by simp [ha])))
 
-private theorem approx_atomic (n : Nat) {s : Sequent L U} (q : IsAtomic s) :
+theorem approx_atomic (n : Nat) {s : Sequent L U} (q : IsAtomic s) :
     IsAtomic (s.approx n) := by
   have copies (k : Nat) : IsAtomic (s.copies k) := by
     induction k with
@@ -53,13 +53,13 @@ private theorem approx_atomic (n : Nat) {s : Sequent L U} (q : IsAtomic s) :
 
 variable [Nonempty U]
 
-private def termModel (v : Assignment L U) : Model L where
+def termModel (v : Assignment L U) : Model L where
   Carrier := Term L U
   inhabited := ⟨.var (Classical.choice ‹Nonempty U›)⟩
   func := Term.app
   pred := fun p args => v ⟨_,p,args⟩
 
-private theorem eval_term (v : Assignment L U) (t : Term L U) :
+theorem eval_term (v : Assignment L U) (t : Term L U) :
     t.eval (termModel v) Term.var = t := by
   induction t with
   | var => rfl
@@ -72,7 +72,7 @@ private theorem eval_key (v : Assignment L U) (a : Key L U) :
     change (v ⟨n,p,fun j => (args j).eval (termModel v) Term.var⟩).val = _
     simp only [eval_term]
 
-private theorem continuous_score (s : Sequent L U) (q : IsAtomic s) :
+theorem continuous_score (s : Sequent L U) (q : IsAtomic s) :
     Continuous (fun v : Assignment L U => s.score (termModel v) Term.var) := by
   have atom (a : Formula L U) (ok : AtomicFormula a) :
       Continuous (fun v : Assignment L U => a.eval (termModel v) Term.var) := by
@@ -116,7 +116,7 @@ private theorem score_transfer (M : Model (Atomic.language (Key L U))) (r : Atom
 
 /-- A finite family of atomic sequents that covers the space of predicate
 valuations has a derivation over the original variables and signature. -/
-private theorem derive_cover (h : Hyper L U) (atomic : ∀ s ∈ h, IsAtomic s)
+theorem derive_cover (h : Hyper L U) (atomic : ∀ s ∈ h, IsAtomic s)
     (cover : ∀ v : Assignment L U, Holds (termModel v) Term.var h) : Derives h := by
   have recover : (h.map asRow).map (Atomic.Row.toSequent Key.asFormula) = h := by
     rw [List.map_map]
