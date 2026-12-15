@@ -1,0 +1,808 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A Henkin Proof of Approximate Completeness for First-Order Łukasiewicz Logic},
+  pdfauthor={Jin Wei}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Luk}{\L{}ukasiewicz}
+\newcommand{\GL}{\mathrm{G}\text{\L}\forall}
+\newcommand{\G}{\mathcal G}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\M}{\mathfrak M}
+\newcommand{\Sy}{\mathcal S}
+\newcommand{\F}{\mathcal F}
+\newcommand{\trunc}{\mathbin{\dot{-}}}
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\ap}{\Rightarrow_{\frac1n}}
+\newcommand{\apx}[1]{{#1}_{\frac1n}}
+\newcommand{\barc}{\mid}
+\newcommand{\ir}[3]{\dfrac{#1}{#2}\;{#3}}
+\newcommand{\llab}{(\to\!\seq)}
+\newcommand{\rlab}{(\seq\!\to)}
+\newcommand{\elab}{(\exists\!\seq)}
+\newcommand{\erlab}{(\seq\!\exists)}
+\newcommand{\vG}{\vdash_{\GL}}
+\newcommand{\nvG}{\nvdash_{\GL}}
+\newcommand{\half}{\tfrac12}
+\allowdisplaybreaks[1]
+\begin{document}
+\title[A Henkin proof of approximate completeness]{A Henkin Proof of Approximate Completeness for First-Order \L{}ukasiewicz Logic}
+\author{Jin Wei}
+
+\begin{abstract}
+We give a proof of approximate completeness of the hypersequent calculus
+$\GL$ for first-order \Luk{} logic. Suppose that the $\frac1n$-approximation
+of a closed hypersequent $\HH$ is not provable. We construct a term model in
+which every sequent in $\HH$ has value at least $\frac1n$. The construction
+uses completeness for atomic hypersequents and compactness of a product of
+copies of $[0,1]$. It applies to arbitrary first-order formulas without
+Skolemization or an approximate form of Herbrand's theorem.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+In \cite[Theorem 4.15]{Wei} we proved the following result for the
+hypersequent calculus $\GL$ introduced by Baaz and Metcalfe \cite{BM}.
+For any closed first-order hypersequent $\HH$,
+\[
+ \HH\text{ is valid in }[0,1]
+ \quad\Longleftrightarrow\quad
+ \apx{\HH}\text{ is provable in }\GL\text{ for all }n\geq 1.
+\]
+There we first associated to $\HH$ a tree of hypersequents. An approximate
+form of Herbrand's theorem was used to find finitely many substitutions
+for the variables occurring at the leaves of the tree. The problem was
+then to put the quantifiers back into the deductions of the resulting
+hypersequents.
+
+In this paper we start with an $n$ for which $\apx{\HH}$ is not provable.
+Consider, for instance, a sequent $\Gamma\seq\exists x A(x),\Delta$
+in $\HH$. For any term $t$, we may add
+$\Gamma\seq A(t),\Delta$ to $\HH$ and still the $\frac1n$-approximation
+of the resulting hypersequent is not provable. Indeed, otherwise we
+could introduce $\exists x$ on the right $n$ times and apply external
+contraction.
+Thus we may keep \emph{all} the instances, provided we require
+nonprovability only of the approximations of finite subhypersequents.
+On the left it suffices to add one instance with a new variable.
+
+The reason for fixing $n$ at the beginning is the following. On passing
+from finitely many atomic sequents to an arbitrary set of them by
+compactness, a strict inequality may be lost. In our case what remains
+is the inequality
+\[
+                    (\Gamma\seq\Delta)^\M\geq \frac1n.
+\]
+This is sufficient to give a counterexample to the validity of $\HH$.
+Moreover, the same inequality is preserved when we take the infimum
+over all instances of $A(x)$ on the right.
+
+Duo \cite[Section 3]{Duo} proves approximate strong completeness for
+theories of formulas by a labelled tableau method and extends the result
+to theories of hypersequents. The use of compactness and the interpretation
+of the language in the set of terms below are closely related to his
+construction. We consider the case of the empty theory and work directly
+with maximal sets of sequents. This also allows us to treat languages of
+arbitrary cardinality.
+
+\section{Preliminary}
+
+We follow the notation in \cite{Wei}. The language is a first-order
+language without equality, with connectives $\to,\bot$ and quantifier
+$\exists$. We write $\neg A$ for $A\to\bot$, $\top$ for $\neg\bot$ and
+$\forall x A$ for $\neg\exists x\neg A$. We use $a,b,c,\ldots$ as
+parameters, i.e., variables which do not occur bound. Substitution of a
+term $t$ for $x$ in $A(x)$ is denoted by $A(t)$, with the usual convention
+on bound variables.
+
+\begin{definition}
+An interpretation $\M$ consists of a nonempty set $M$, an interpretation
+of each $k$-ary function symbol as a function from $M^k$ to $M$, and of
+each $k$-ary predicate symbol as a function from $M^k$ to $[0,1]$.
+We include an assignment of the parameters in $\M$ whenever they occur.
+Write $u\trunc v=\max\{u-v,0\}$. The value of a formula is given by
+\begin{align*}
+ P(t_1,\ldots,t_k)^\M&=P^\M(t_1^\M,\ldots,t_k^\M),&
+ \bot^\M&=1,\\
+ (A\to B)^\M&=B^\M\trunc A^\M,&
+ (\exists x A(x))^\M&=\inf_{d\in M} A(d)^\M .
+\end{align*}
+Here $A(d)^\M$ denotes the value of $A$ when $x$ is assigned $d$.
+In particular, $0$ stands for true and $1$ for false.
+\end{definition}
+
+\begin{definition}
+A \emph{sequent} is a pair $\Gamma\seq\Delta$ of finite multisets of
+formulas. A \emph{hypersequent} is a nonempty finite multiset of sequents
+$S_1\barc\cdots\barc S_m$. We put
+\[
+ (\Gamma\seq\Delta)^\M
+   =\sum_{B\in\Delta}B^\M-\sum_{A\in\Gamma}A^\M,\qquad
+ (S_1\barc\cdots\barc S_m)^\M=\min_{1\leq i\leq m}S_i^\M.
+\]
+Say that $\HH$ is \emph{valid} if $\HH^\M\leq 0$ for every $\M$.
+We denote this by $\models_{[0,1]}\HH$, or simply $\models\HH$.
+For a formula $A$, $\models A$ means $\models\,(\seq A)$.
+\end{definition}
+
+\begin{definition}[$\GL$]\label{calculus}
+The axioms of $\GL$ are
+\[
+        A\seq A\quad(id) \qquad
+        \seq\quad(empty) \qquad \bot\seq A\quad(\bot).
+\]
+The structural rules are
+\[
+ \ir{\G\barc S\barc S}{\G\barc S}{(ec)}
+ \qquad
+ \ir{\G}{\G\barc S}{(ew)}
+ \qquad
+ \ir{\G\barc\Gamma\seq\Delta}{\G\barc\Gamma,A\seq\Delta}{(wl)}
+\]
+\[
+ \ir{\G\barc\Gamma_1,\Gamma_2\seq\Delta_1,\Delta_2}
+    {\G\barc\Gamma_1\seq\Delta_1\barc\Gamma_2\seq\Delta_2}{(split)}
+\]
+\[
+ \ir{\G\barc\Gamma_1\seq\Delta_1\qquad\G\barc\Gamma_2\seq\Delta_2}
+    {\G\barc\Gamma_1,\Gamma_2\seq\Delta_1,\Delta_2}{(mix)}.
+\]
+The logical rules are
+\[
+ \ir{\G\barc\Gamma,B\seq A,\Delta\barc\Gamma\seq\Delta}
+    {\G\barc\Gamma,A\to B\seq\Delta}{\llab}
+ \qquad
+ \ir{\G\barc\Gamma,A\seq B,\Delta\quad\G\barc\Gamma\seq\Delta}
+    {\G\barc\Gamma\seq A\to B,\Delta}{\rlab}
+\]
+\[
+ \ir{\G\barc\Gamma,A(c)\seq\Delta}
+    {\G\barc\Gamma,\exists x A(x)\seq\Delta}{\elab}
+ \qquad
+ \ir{\G\barc\Gamma\seq A(t),\Delta}
+    {\G\barc\Gamma\seq\exists x A(x),\Delta}{\erlab}.
+\]
+In $\elab$, $c$ does not occur in the conclusion. In $\erlab$, $t$ is
+any term. The side hypersequent $\G$ may be empty whenever the displayed
+premises are nonempty. We write $\vG\HH$ if there exists a deduction of
+$\HH$ in $\GL$.
+
+Unless otherwise specified, we allow an infinite supply of parameters
+in deductions, even when the end hypersequent is closed. We return to
+this convention in Proposition~\ref{parameters}.
+\end{definition}
+
+\begin{lemma}[Soundness]\label{sound}
+If $\vG\HH$, then $\models\HH$.
+\end{lemma}
+\begin{proof}
+Fix an interpretation and suppose that every sequent in $\G$ has positive
+value. Write $r=(\Gamma\seq\Delta)^\M$, $u=A^\M$ and $v=B^\M$. The
+values of the principal sequents of $\llab$ and $\rlab$ are respectively
+\[
+                 \min\{r,r+u-v\},\qquad\max\{r,r+v-u\}.
+\]
+This proves soundness of both rules. For $\elab$ we have
+$r-A(d)^\M\leq0$ for each $d\in M$ by the condition on $c$. Hence
+$r-\inf_{d\in M}A(d)^\M\leq0$. The other quantifier rule follows from
+$\inf_{d\in M}A(d)^\M\leq A(t)^\M$. For $(mix)$ and $(split)$ observe
+that the value of the combined sequent is the sum of the two values.
+The remaining cases are immediate.
+\end{proof}
+
+\begin{definition}\label{approx}
+For a positive integer $n$ let $n\Gamma$ denote the multiset consisting
+of $n$ copies of $\Gamma$. Put
+\[
+ \Gamma\ap\Delta\ :=\ \bot,n\Gamma\seq n\Delta,\qquad
+ \apx{\HH}\ :=\ \apx{S_1}\barc\cdots\barc\apx{S_m},
+\]
+where $\HH=S_1\barc\cdots\barc S_m$ and
+$\apx{(\Gamma\seq\Delta)}$ denotes $\Gamma\ap\Delta$. In particular,
+\begin{equation}\label{scaling}
+                (\apx{\HH})^\M=n\HH^\M-1.
+\end{equation}
+\end{definition}
+
+\begin{example}\label{two}
+Let $\HH$ be $\seq P\barc P\seq\bot$, where $P$ is a propositional
+variable. Then $\HH^\M=\min\{P^\M,1-P^\M\}$. In particular $\HH$ is
+not valid. On the other hand,
+\[
+             \bot\seq P,P\barc\bot,P,P\seq\bot,\bot
+\]
+is provable. Simply mix two copies each of $P\seq P$ and
+$\bot\seq\bot$, and apply $(split)$. This is precisely the
+$\frac12$-approximation of $\HH$. At $P^\M=\half$ the two components of
+$\HH$ both have value $\half$. Thus a counterexample to $\HH$ at the
+boundary $\frac1n$ need not refute $\apx{\HH}$.
+\end{example}
+
+
+\section{Some admissible rules and atomic hypersequents}
+
+We first recall the admissible rules in \cite[Lemmas 4.6--4.8]{Wei}.
+It is important here that the side hypersequent can be arbitrary.
+
+\begin{lemma}\label{multiply}
+For each positive integer $k$ we have the admissible rules
+\[
+ \ir{\G\barc\Gamma\seq\Delta}{\G\barc k\Gamma\seq k\Delta}{(mul)}
+ \qquad
+ \ir{\G\barc k\Gamma\seq k\Delta}{\G\barc\Gamma\seq\Delta}{(div)}.
+\]
+\end{lemma}
+\begin{proof}
+For the first rule apply $(mix)$ to $k$ copies of the given deduction.
+For the second, apply $(split)$ until we have $k$ copies of
+$\Gamma\seq\Delta$, and then apply $(ec)$.
+\end{proof}
+
+\begin{lemma}\label{rules}
+The four logical rules in Definition~\ref{calculus} are admissible with
+$\seq$ replaced by $\ap$ in each of the displayed sequents outside $\G$.
+The condition on the variable in $\elab$ remains the same.
+\end{lemma}
+\begin{proof}
+Put $\Lambda=\bot,n\Gamma$ and $\Pi=n\Delta$. We omit the common side
+hypersequent $\G$ in the proof.
+
+For $\llab$ we are given a deduction of
+\[
+           \Lambda,nB\seq nA,\Pi\barc\Lambda\seq\Pi .
+\]
+By $(ew)$ followed by $\llab$ we can always pass from
+$\Sigma,B\seq A,\Theta$ to $\Sigma,A\to B\seq\Theta$ in any hypersequent.
+Applying this $n$ times to the first sequent gives
+$\Lambda,n(A\to B)\seq\Pi\barc\Lambda\seq\Pi$. Now apply $(wl)$ $n$
+times to the second sequent and then $(ec)$.
+
+For $\rlab$ we are given deductions of
+$\Lambda,nA\seq nB,\Pi$ and $\Lambda\seq\Pi$. We claim that
+\begin{equation}\label{interpolate}
+         \Lambda,iA\seq iB,j(A\to B),\Pi
+             \qquad(i+j\leq n)
+\end{equation}
+is provable for all nonnegative integers $i,j$ as indicated. If $j=0$,
+mix $i$ copies of the first deduction and $n-i$ copies of the second.
+The result is
+\[
+                  n\Lambda,niA\seq niB,n\Pi.
+\]
+Apply $(div)$ with $k=n$. For the induction step use $\rlab$ on
+\eqref{interpolate} for $(i+1,j)$ and $(i,j)$ to obtain it for
+$(i,j+1)$. Taking $i=0$ and $j=n$ gives the desired conclusion.
+
+For $\erlab$ apply the usual rule $n$ times with the same term $t$.
+For $\elab$, suppose that we have a deduction of
+\[
+                       \Lambda,nA(c)\seq\Pi .
+\]
+Here one cannot simply apply $\elab$ to one occurrence of $A(c)$, since
+$c$ may occur in the other copies. Choose distinct new parameters
+$c_1,\ldots,c_n$. Replacing $c$ by $c_i$ in the given deduction for
+each $i$ and applying $(mix)$, we get
+\[
+             n\Lambda,nA(c_1),\ldots,nA(c_n)\seq n\Pi .
+\]
+By $(div)$ we have $\Lambda,A(c_1),\ldots,A(c_n)\seq\Pi$. Now $\elab$
+can be applied $n$ times, as desired. The replacements used here preserve
+deductions by induction on their heights, renaming eigenvariables first
+whenever necessary.
+\end{proof}
+
+We will only need the atomic case of the completeness theorem for the
+propositional hypersequent calculus of Metcalfe, Olivetti and Gabbay
+\cite{MOG}. We include a proof to see exactly what is needed of the
+propositional part of the argument.
+
+\begin{lemma}\label{atomic}
+Let $\HH=S_1\barc\cdots\barc S_m$ be an atomic hypersequent, where
+$\bot$ is allowed. Suppose that for each assignment $v$ of numbers in
+$[0,1]$ to the distinct predicate atoms in $\HH$, we have
+$\min_i S_i^v\leq0$. Then $\vG\HH$.
+\end{lemma}
+\begin{proof}
+Let $x_1,\ldots,x_l$ be the values of the predicate atoms
+and $f_i(x_1,\ldots,x_l)$ for the value of $S_i$. Each $f_i$ is affine
+with integral coefficients. We first show that there are nonnegative
+integers $k_1,\ldots,k_m$, not all zero, such that
+\begin{equation}\label{linear}
+                   \sum_{i=1}^m k_i f_i\leq0
+                   \quad\text{on }[0,1]^l .
+\end{equation}
+
+We proceed by induction on $l$. If $l=0$, one of the constants is at
+most zero. Suppose $l>0$ and write $f_i=a_i x_l+b_i$, where $b_i$ is
+a function of the remaining variables. Form a new list of functions of
+$l-1$ variables by taking
+\[
+ \begin{array}{ll}
+ b_i                         & (a_i\leq0),\\
+ a_i+b_i                     & (a_i>0),\\
+ a_i b_j-a_j b_i             & (a_i>0,\ a_j<0).
+ \end{array}
+\]
+If all these functions were positive at some point of $[0,1]^{l-1}$,
+we would have
+\[
+ \max\bigl(\{0\}\cup\{-b_i/a_i:a_i>0\}\bigr)
+ <
+ \min\bigl(\{1\}\cup\{-b_j/a_j:a_j<0\}\bigr).
+\]
+Any $x_l$ strictly between the two numbers would give $f_i>0$ for
+every $i$, a contradiction. Hence the induction hypothesis applies to
+the new list. The first two kinds of functions majorize $f_i$ on
+$[0,1]^l$, and the third is exactly $a_i f_j-a_j f_i$. Substitution
+in the inequality given by the induction hypothesis proves
+\eqref{linear}. The coefficients cannot all vanish, since each function
+on the list contributes a positive multiple of some $f_i$ whenever it
+is used.
+
+Now form a single sequent $S$ by putting together $k_i$ copies of
+$S_i$ for each $i$. By \eqref{linear}, $S$ is valid. Set aside matching
+occurrences of atoms on the two sides. In the remaining sequent, assign
+value $1$ to the predicate atoms on the right and $0$ to all other
+predicate atoms. We see that the number of occurrences of $\bot$ on the
+left is at least the number of formulas on the right. Thus $S$ is
+provable by $(id)$, $(\bot)$, $(empty)$, $(mix)$ and $(wl)$. Finally
+apply $(split)$, $(ec)$ and $(ew)$ to obtain $\HH$.
+\end{proof}
+
+
+\section{Saturated sets of sequents}
+
+Fix a positive integer $n$ throughout this section. We shall consider
+sets of sequents which need not be finite. For a finite nonempty set
+$\F$ of sequents we also use $\F$ to denote the hypersequent consisting
+of its members. By $(ew)$ and $(ec)$ it makes no difference to
+provability how many times a sequent occurs, as long as it occurs at
+least once. Of course, we cannot say the same for the formulas in a
+sequent.
+
+\begin{definition}\label{consistent}
+Say that a set $\Sy$ of sequents is \emph{$n$-consistent} if
+\[
+             \nvG\apx{\F}
+      \quad\text{for each finite nonempty }\F\subseteq\Sy .
+\]
+\end{definition}
+
+Thus if $\nvG\apx{\HH}$, the set of sequents occurring in $\HH$ is
+$n$-consistent. Otherwise we could apply $(ew)$ to a deduction of the
+approximation of some finite subset to get $\apx{\HH}$.
+
+\begin{definition}\label{saturated}
+A set $\Sy$ of sequents is \emph{saturated} if it satisfies the following
+four conditions.
+\begin{enumerate}
+\item If $\Gamma,A\to B\seq\Delta$ is in $\Sy$, then both
+$\Gamma,B\seq A,\Delta$ and $\Gamma\seq\Delta$ are in $\Sy$.
+\item If $\Gamma\seq A\to B,\Delta$ is in $\Sy$, then at least one of
+$\Gamma,A\seq B,\Delta$ and $\Gamma\seq\Delta$ is in $\Sy$.
+\item If $\Gamma,\exists x A(x)\seq\Delta$ is in $\Sy$, then
+$\Gamma,A(c)\seq\Delta$ is in $\Sy$ for some parameter $c$.
+\item If $\Gamma\seq\exists x A(x),\Delta$ is in $\Sy$, then
+$\Gamma\seq A(t),\Delta$ is in $\Sy$ for every term $t$.
+\end{enumerate}
+\end{definition}
+
+Here and below terms are formed using the function symbols of the
+language and the parameters at our disposal. Maximality alone will give
+us (1), (2) and (4). In order to have (3) as well, we need to take care
+of the choice of the parameters.
+
+Let $\kappa$ be the larger of $\aleph_0$ and the cardinality of the
+language. Take pairwise disjoint sets $C_0,C_1,\ldots$ of parameters,
+each of cardinality $\kappa$, and let
+\[
+             C=\bigcup_{i<\omega} C_i,\qquad
+             D_i=\bigcup_{j<i} C_j .
+\]
+A sequent \emph{over} $D_i$ is one all of whose parameters belong to
+$D_i$. In particular, a sequent over $D_0$ is closed. In
+Definition~\ref{consistent} deductions may use parameters from the whole
+of $C$, even when the sequents in $\Sy$ are over $D_i$.
+
+\begin{lemma}\label{witness}
+Let $\Sy$ be an $n$-consistent set of sequents over $D_i$. For each
+triple $(\Gamma,A(x),\Delta)$ such that
+$\Gamma,\exists x A(x)\seq\Delta$ belongs to $\Sy$, choose a distinct
+parameter $c_{\Gamma,A,\Delta}$ in $C_i$. Then the set
+\[
+ \Sy\ \cup\
+ \{\,\Gamma,A(c_{\Gamma,A,\Delta})\seq\Delta :
+                \Gamma,\exists x A(x)\seq\Delta\in\Sy\,\}
+\]
+is $n$-consistent.
+\end{lemma}
+\begin{proof}
+There are at most $\kappa$ such triples, so the choice can be made.
+Suppose that the approximation of a finite nonempty subset of the
+displayed set is provable. For each of its sequents outside $\Sy$,
+choose one triple giving rise to that sequent. Consider the corresponding
+component
+\[
+                 \Gamma,A(c_{\Gamma,A,\Delta})\ap\Delta .
+\]
+The parameter chosen for it occurs neither in the original sequents
+nor in the instances chosen for the other components. Hence by
+Lemma~\ref{rules} we may replace this component by
+$\Gamma,\exists x A(x)\ap\Delta$. Doing this for all the new components
+and applying $(ec)$ if necessary gives a deduction of $\apx{\F}$ for a
+finite nonempty $\F\subseteq\Sy$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{extension}
+Suppose $\HH$ is closed and $\nvG\apx{\HH}$. There exists a saturated
+$n$-consistent set $\Sy$ containing every sequent in $\HH$.
+\end{lemma}
+\begin{proof}
+A union of a nonempty chain of $n$-consistent sets is $n$-consistent,
+since each finite subset of the union is contained in a member of the
+chain. By Zorn's lemma, extend the set of sequents in $\HH$ to a maximal
+$n$-consistent set $\Sy_0$ of sequents over $D_0$. Suppose we have
+constructed $\Sy_i$. Adjoin the instances in Lemma~\ref{witness} and
+extend the resulting set to a maximal $n$-consistent set $\Sy_{i+1}$
+of sequents over $D_{i+1}$. Put
+\[
+                          \Sy=\bigcup_{i<\omega}\Sy_i .
+\]
+Clearly $\Sy$ is $n$-consistent and satisfies (3) of
+Definition~\ref{saturated}.
+
+Suppose $S\notin\Sy$. Since there are only finitely many parameters
+in $S$, it is a sequent over some $D_i$. By maximality of $\Sy_i$ and
+$n$-consistency of $\Sy_i$, there is a finite set $\F\subseteq\Sy_i$
+such that
+\begin{equation}\tag{$*$}\label{missing}
+                  \vG\apx{\F}\barc\apx{S}.
+\end{equation}
+We allow $\F$ to be empty, in which case the side hypersequent is
+omitted.
+
+We verify (1). Suppose $\Gamma,A\to B\seq\Delta$ belongs to $\Sy$ and
+one of $\Gamma,B\seq A,\Delta$ and $\Gamma\seq\Delta$ does not. By
+\eqref{missing} for the missing sequent and $(ew)$ for the other one,
+we have
+\[
+             \vG\apx{\F}\barc\Gamma,B\ap A,\Delta
+                                \barc\Gamma\ap\Delta .
+\]
+By Lemma~\ref{rules} we obtain
+$\vG\apx{\F}\barc\Gamma,A\to B\ap\Delta$, a contradiction.
+
+For (2), suppose $\Gamma\seq A\to B,\Delta$ belongs to $\Sy$ and
+neither $\Gamma,A\seq B,\Delta$ nor $\Gamma\seq\Delta$ belongs to
+$\Sy$. Apply \eqref{missing} to both sequents. Taking the union of the
+two finite sets and using $(ew)$ we get, for the same $\F$,
+\[
+ \vG\apx{\F}\barc\Gamma,A\ap B,\Delta
+ \qquad\text{and}\qquad
+ \vG\apx{\F}\barc\Gamma\ap\Delta .
+\]
+Applying the right implication rule in Lemma~\ref{rules} again
+contradicts $n$-consistency.
+
+Finally, if $\Gamma\seq\exists x A(x),\Delta$ belongs to $\Sy$ but
+$\Gamma\seq A(t),\Delta$ does not, apply \eqref{missing} to the latter
+and introduce $\exists x$ on the right by Lemma~\ref{rules}. This proves the last
+condition in Definition~\ref{saturated}.
+\end{proof}
+
+\section{Approximate completeness}
+
+Let $T$ be the set of all terms over $C$, and let $\mathcal P$ be the
+set of all predicate atoms $P(t_1,\ldots,t_k)$ with $t_i\in T$. An
+assignment $v\in[0,1]^{\mathcal P}$ gives us an interpretation $\M_v$
+on $T$ by putting
+\begin{align*}
+ c^{\M_v}&=c \qquad(c\in C),\\
+ f^{\M_v}(t_1,\ldots,t_k)&=f(t_1,\ldots,t_k),\\
+ P^{\M_v}(t_1,\ldots,t_k)&=v(P(t_1,\ldots,t_k)).
+\end{align*}
+Then $t^{\M_v}=t$ for each $t\in T$. In particular, for any formula
+$A(x)$ with parameters in $C$ we have
+\begin{equation}\label{term}
+           (\exists x A(x))^{\M_v}
+                     =\inf_{t\in T} A(t)^{\M_v}.
+\end{equation}
+
+\begin{lemma}\label{compact}
+Let $\Sy$ be $n$-consistent. There exists $v\in[0,1]^{\mathcal P}$
+such that $S^{\M_v}\geq\frac1n$ for every atomic sequent $S$ in $\Sy$.
+\end{lemma}
+\begin{proof}
+For each atomic $S\in\Sy$, put
+\[
+       K_S=\{v\in[0,1]^{\mathcal P}: S^{\M_v}\geq\tfrac1n\}.
+\]
+Since $S^{\M_v}$ is a finite sum and difference of coordinates and
+constants, $K_S$ is closed in the product topology. Suppose that for
+some atomic $S_1,\ldots,S_m$ in $\Sy$ we have
+$\bigcap_{i=1}^m K_{S_i}=\varnothing$. Then for every $v$,
+\[
+        \min_{1\leq i\leq m} S_i^{\M_v}<\frac1n,
+        \qquad\text{so}\qquad
+        \min_{1\leq i\leq m}(\apx{S_i})^{\M_v}<0 .
+\]
+Any assignment to the finitely many predicate atoms occurring here
+extends to an element of $[0,1]^{\mathcal P}$. By Lemma~\ref{atomic},
+$\apx{S_1}\barc\cdots\barc\apx{S_m}$ is provable, contrary to
+$n$-consistency. Thus the family has the finite intersection property.
+By Tychonoff's theorem the intersection of all the $K_S$ is nonempty.
+\end{proof}
+
+\begin{lemma}\label{truth}
+Suppose $\Sy$ is saturated and $S^{\M_v}\geq\frac1n$ for each atomic
+sequent $S$ in $\Sy$. Then $S^{\M_v}\geq\frac1n$ for each $S\in\Sy$.
+\end{lemma}
+\begin{proof}
+Write $\M=\M_v$ and $r=(\Gamma\seq\Delta)^\M$. We induct on the number
+of occurrences of $\to$ and $\exists$ in $S$. Substitution of terms
+does not change this number. The atomic case is given.
+
+Suppose $S$ is $\Gamma,A\to B\seq\Delta$. By (1) of
+Definition~\ref{saturated} and the induction hypothesis,
+\[
+               r+A^\M-B^\M\geq\frac1n,\qquad r\geq\frac1n .
+\]
+Hence $S^\M=\min\{r+A^\M-B^\M,r\}\geq\frac1n$.
+
+Suppose $S$ is $\Gamma\seq A\to B,\Delta$. By (2), at least one of
+$r+B^\M-A^\M$ and $r$ is at least $\frac1n$ by the induction hypothesis.
+Thus $S^\M=\max\{r+B^\M-A^\M,r\}\geq\frac1n$.
+
+Suppose $S$ is $\Gamma,\exists x A(x)\seq\Delta$. By (3) we have
+$\Gamma,A(c)\seq\Delta\in\Sy$ for some $c$. It follows that
+\[
+             S^\M=r-\inf_{t\in T}A(t)^\M
+                  \geq r-A(c)^\M\geq\frac1n .
+\]
+Finally, let $S$ be $\Gamma\seq\exists x A(x),\Delta$. By saturation and
+the induction hypothesis, $r+A(t)^\M\geq\frac1n$ for \emph{every}
+$t\in T$. Hence by \eqref{term},
+\[
+                   S^\M=\inf_{t\in T}\bigl(r+A(t)^\M\bigr)
+                         \geq\frac1n .\qedhere
+\]
+\end{proof}
+
+\begin{theorem}\label{countermodel}
+Let $\HH$ be a closed hypersequent and let $n$ be a positive integer.
+If $\nvG\apx{\HH}$, then there exists an interpretation $\M$ such that
+\[
+                         S^\M\geq\frac1n
+                   \qquad\text{for every }S\text{ in }\HH .
+\]
+\end{theorem}
+\begin{proof}
+Take a saturated $n$-consistent extension of the set of sequents in
+$\HH$ by Lemma~\ref{extension}. Apply Lemma~\ref{compact} to its atomic
+sequents and Lemma~\ref{truth} to the resulting interpretation. Since
+$\HH$ is closed, the assignment of the parameters can now be omitted.
+\end{proof}
+
+\begin{theorem}[Approximate completeness of $\GL$]\label{complete}
+For any closed hypersequent $\HH$ the following two statements are
+equivalent.
+\begin{enumerate}
+\item $\models\HH$.
+\item $\vG\apx{\HH}$ for every positive integer $n$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+If (2) fails for some $n$, then by Theorem~\ref{countermodel} there
+exists an interpretation $\M$ such that $\HH^\M\geq\frac1n>0$.
+Conversely, if (2) holds, by Lemma~\ref{sound} and \eqref{scaling},
+$\HH^\M\leq\frac1n$ for all $n\geq1$ and all $\M$. Thus $\HH^\M\leq0$
+for all $\M$.
+\end{proof}
+
+\begin{remark}
+Consider the last case in the proof of Lemma~\ref{truth}. Had we
+started with the nonprovability of $\HH$ and tried to obtain
+$r+A(t)^\M>0$ for every $t$, even these strict inequalities would not
+suffice. For example, take $M=\mathbb N$, $r=0$ and
+$P^\M(k)=1/(k+1)$. Then $P^\M(k)>0$ for each $k$, whereas
+$(\exists x P(x))^\M=0$. It is here that having the same positive
+lower bound for all the instances is essential.
+\end{remark}
+
+
+\section{Some consequences}
+
+We first give the formula version of Theorem~\ref{complete}. Recall that
+\[
+  A\oplus B=\neg A\to B,\qquad
+  A\odot B=\neg(\neg A\oplus\neg B),\qquad
+  A^0=\top,\qquad A^{n+1}=A\odot A^n .
+\]
+Thus $(A^n)^\M=\min\{1,nA^\M\}$. In the following proof $mA$ denotes
+$m$ occurrences of $A$ in a sequent, whereas $A^m$ is a single formula.
+
+\begin{corollary}\label{formula}
+For a closed formula $A$ the following are equivalent.
+\begin{enumerate}
+\item $\models A$.
+\item $\vG\,\ap A$ for all positive integers $n$.
+\item $\vG\,\seq A\oplus A^n$ for all $n\geq0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+The equivalence of (1) and (2) follows from Theorem~\ref{complete}.
+To show that (2) implies (3), we first establish the admissibility of
+\begin{equation}\label{product}
+ \ir{\Gamma\seq A,B,\Delta\qquad\Gamma\seq B,\Delta
+                            \qquad\Gamma\seq\Delta}
+    {\Gamma\seq A\odot B,\Delta}{(\seq\!\odot)}.
+\end{equation}
+Indeed, from $\Gamma\seq A,\Delta$ we get
+$\Gamma,\neg A\seq\bot,\Delta$ by mixing with $\bot\seq\bot$ and
+applying $(ew)$ and $\llab$. If we have in addition $\Gamma\seq\Delta$,
+an application of $\rlab$ gives $\Gamma\seq\neg\neg A,\Delta$.
+
+Hence from the first two premises of \eqref{product} we obtain
+$\Gamma\seq\neg\neg A,B,\Delta$, and then
+$\Gamma,\neg B\seq\neg\neg A,\bot,\Delta$. Applying $(ew)$ and
+$\llab$ we get
+\[
+                  \Gamma,\neg\neg A\to\neg B\seq\bot,\Delta .
+\]
+Together with the third premise of \eqref{product}, this gives the
+conclusion by $\rlab$.
+
+By (2) we have $\vG\bot\seq mA$ for all $m\geq1$. For $m=0$ use
+$(empty)$ and $(wl)$. We claim that for all $k,m\geq0$,
+\begin{equation}\label{power}
+                       \vG\bot\seq A^k,mA .
+\end{equation}
+We proceed by induction on $k$ for all $m$ simultaneously. For $k=0$,
+mix $\bot\seq mA$ with $\bot\seq\bot$ and apply $\rlab$ with
+$\bot\seq mA$ as the second premise. For $k+1$, apply \eqref{product} to
+\[
+        \bot\seq A,A^k,mA,\qquad
+        \bot\seq A^k,mA,\qquad
+        \bot\seq mA .
+\]
+The first two sequents follow from the induction hypothesis for $m+1$
+and $m$, respectively. This proves \eqref{power}. Taking $k=n$ and
+$m=1$, we conclude by
+\[
+       \ir{\displaystyle
+          \ir{\displaystyle
+               \ir{\bot\seq A,A^n}{\bot\seq A,A^n\barc\seq A^n}{(ew)}}
+             {\neg A\seq A^n}{\llab}
+          \qquad\seq}
+          {\seq A\oplus A^n}{\rlab}.
+\]
+
+Finally suppose (3) holds and $A^\M=u>0$ for some $\M$. Choose $n$
+such that $nu\geq1$. Then $(A^n)^\M=1$ and
+$(A\oplus A^n)^\M=u>0$, contradicting Lemma~\ref{sound}.
+\end{proof}
+
+\begin{corollary}\label{infinite}
+Let $\GL^\infty$ be obtained by adding to $\GL$ the rule
+\[
+                 \ir{\{\,\apx{\HH}:n=1,2,\ldots\,\}}
+                    {\HH}{(apx)}.
+\]
+Then a closed hypersequent $\HH$ is valid if and only if it is provable
+in $\GL^\infty$.
+\end{corollary}
+\begin{proof}
+Soundness of $(apx)$ follows from \eqref{scaling} for each interpretation.
+Thus soundness holds by induction on well-founded deductions.
+Conversely, if $\models\HH$, then by Theorem~\ref{complete} all premises
+of $(apx)$ are provable in $\GL$. One application of $(apx)$ suffices.
+\end{proof}
+
+\begin{corollary}
+For deductions of closed hypersequents, $\GL^\infty$ admits the rule
+\[
+         \ir{\G\barc\Gamma,A\seq A,\Delta}
+            {\G\barc\Gamma\seq\Delta}{(cut)}.
+\]
+\end{corollary}
+\begin{proof}
+The values of the premise and the conclusion agree in each interpretation.
+A deduction using $(cut)$ therefore has a valid conclusion. Apply
+Corollary~\ref{infinite} to obtain a deduction without $(cut)$.
+\end{proof}
+
+\subsection*{A remark on parameters}
+In proving Theorem~\ref{complete} we used a set $C$ of parameters large
+enough to provide witnesses for all the sequents under consideration.
+How many parameters do we need in a deduction of $\apx{\HH}$?
+
+To make the question precise, fix a set $V$ of parameters available at
+the root of the deduction. In reading the rules upwards, keep $V$
+unchanged except at $\elab$, where the premise is taken over
+$V\cup\{c\}$ for a fresh $c$. The term $t$ in $\erlab$ must be a term
+over the parameters available at that inference, even if $x$ does not
+occur free in $A(x)$.
+
+\begin{proposition}\label{parameters}
+For closed end hypersequents one spare parameter suffices in
+Theorem~\ref{complete}, in addition to the local eigenvariables of
+$\elab$. If no spare parameter is allowed, the theorem holds for all
+closed hypersequents of a language if and only if the language has a
+closed term.
+\end{proposition}
+\begin{proof}
+Fix a term $t$ over $V$. In a deduction of a closed
+hypersequent substitute $t$ simultaneously for all the free parameters,
+leaving the local eigenvariables of $\elab$ distinct and fresh. This
+gives a deduction of the same hypersequent. Formally, proceed by
+induction on the deduction, extending the substitution at each $\elab$
+by sending its eigenvariable to a new eigenvariable. We may take $t$
+to be a single parameter, or a closed term if one exists.
+
+Conversely, suppose the language has no closed term and the initial
+parameter set $V$ is empty. Let
+$E=\exists x(\bot\to\bot)$. Clearly $\models E$. We show that its
+$\frac12$-approximation
+\[
+                              \bot\seq E,E
+\]
+is not provable under this convention.
+
+In fact no hypersequent all of whose components have the form
+$p\bot\seq qE$ with $p<q$ is provable in the empty parameter context.
+Otherwise take a deduction of least height with such a conclusion.
+It cannot be an axiom. No logical rule can be last, since the only
+possibility is $\erlab$ and this would require a closed term. For each
+structural rule at least one premise again has the stated property.
+For $(mix)$ this follows from
+$p_1+p_2<q_1+q_2$ implying $p_1<q_1$ or $p_2<q_2$, and for $(split)$
+from adding the two strict inequalities. This contradicts minimality.
+\end{proof}
+
+\begin{remark}
+The main results above have been formalized in Lean~4. In the
+formalization, \texttt{Wei.Henkin.countermodel} gives
+Theorem~\ref{countermodel} also for hypersequents with free variables,
+in which case one obtains an interpretation together with an assignment
+of the variables. The theorem
+\texttt{Wei.approximate\_completeness\_iff\_ground} gives the
+characterization in Proposition~\ref{parameters} for the empty
+parameter context.
+\end{remark}
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{BM} M. Baaz and G. Metcalfe,
+\emph{Herbrand's theorem, Skolemization and proof systems for first-order
+\Luk{} logic}, Journal of Logic and Computation \textbf{20} (2010),
+no.~1, 35--54.
+
+\bibitem{Duo} K. Duo,
+\emph{The approximate strong completeness of the hypersequent calculus
+$\GL$}, \href{https://arxiv.org/abs/2606.03133}{arXiv:2606.03133}
+(2026).
+
+\bibitem{MOG} G. Metcalfe, N. Olivetti and D. Gabbay,
+\emph{Sequent and hypersequent calculi for Abelian and \Luk{} logics},
+ACM Transactions on Computational Logic \textbf{6} (2005), no.~3,
+578--613.
+
+\bibitem{Wei} J. Wei,
+\emph{Approximate completeness of hypersequent calculus for first-order
+\Luk{} logic},
+\href{https://arxiv.org/abs/2412.04843v1}{arXiv:2412.04843v1} (2024).
+
+\end{thebibliography}
+\end{document}
+
