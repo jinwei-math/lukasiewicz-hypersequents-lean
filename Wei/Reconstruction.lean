@@ -64,5 +64,57 @@ theorem mixed_freshness_obstruction :
   have := congrArg (fun s : Sequent L (Option Empty) => s.lhs.length) eq
   contradiction
 
-end Wei.Reconstruction
+/-- If components depend only on a projected witness, restrict the full
+product of choices to assignments constant on each fiber. External
+contraction then removes repetitions, keeping all choices on the image. -/
+theorem project_choices {K : Language} {V I J B : Type}
+    (indices : List I) (keys : List J) (key : I → J)
+    (covered : ∀ i ∈ indices, key i ∈ keys)
+    (block : J → B → Hyper K V) (side : Hyper K V)
+    (all : ∀ choose : I → B,
+      Derives (indices.flatMap (fun i => block (key i) (choose i)) ++ side)) :
+    ∀ choose : J → B, Derives (keys.flatMap (fun j => block j (choose j)) ++ side) := by
+  intro choose
+  apply derive_of_subset (all (fun i => choose (key i)))
+  intro s hs
+  rcases List.mem_append.mp hs with source | tail
+  · obtain ⟨i,hi,mem⟩ := List.mem_flatMap.mp source
+    exact List.mem_append_left _ (List.mem_flatMap.mpr ⟨key i,covered i hi,mem⟩)
+  · exact List.mem_append_right _ tail
 
+/-- At the shared eigenvariable step, select equal branches, contract,
+then introduce the existential with the remaining side context. -/
+theorem diagonal_exL {K : Language} {V B : Type}
+    (base : B → Sequent K V) (a : Formula K (Option V)) (side : Hyper K V)
+    (all : ∀ i j : B, Derives
+      (⟨a :: (base i).liftVars.lhs, (base i).liftVars.rhs⟩ ::
+       ⟨a :: (base j).liftVars.lhs, (base j).liftVars.rhs⟩ ::
+       side.map Sequent.liftVars)) (i : B) :
+    Derives (⟨.ex a :: (base i).lhs, (base i).rhs⟩ :: side) :=
+  .exL (base i) a side (.contract (all i i))
+
+/-- Resolve the mixed example from the two diagonal premises alone.
+The proof uses the actual eigenvariable rule and then implication right. -/
+theorem reconstruct_example
+    (long : Derives [longBranch.approx 1,longBranch.approx 1])
+    (short : Derives [shortBranch.approx 1,shortBranch.approx 1]) :
+    Derives [root.approx 1] := by
+  let leftBase : Sequent L Empty := ⟨[.bot,q,.bot],[.bot,e]⟩
+  let rightBase : Sequent L Empty := ⟨[.bot,.bot],[e]⟩
+  have left := Derives.exL leftBase body []
+    (by
+      have liftQ : (q : Formula L Empty).subst (fun v => .var (some v)) = q := by
+        unfold q
+        apply congrArg (Formula.atom (L := L) (V := Option Empty) (n := 0) ())
+        funext j
+        exact Fin.elim0 j
+      simp only [leftBase, Sequent.liftVars, List.map_cons, List.map_nil, liftQ]
+      exact .permute (.swap _ _ _) (.refl _) (.contract long))
+  have right := Derives.exL rightBase body []
+    (.permute (.swap _ _ _) (.refl _) (.contract short))
+  have moved : Derives (L := L) (V := Empty) [⟨[q,e,.bot,.bot],[.bot,e]⟩] :=
+    .permute (List.perm_middle (l₁ := [e,.bot]) (l₂ := [.bot])) (.refl _) left
+  have combined : Derives (L := L) (V := Empty) [⟨[e,.bot,.bot],[.imp q .bot,e]⟩] := .impR moved right
+  exact .permute (List.perm_middle (a := (e : Formula L Empty)) (l₁ := [.bot,.bot]) (l₂ := [])).symm (.refl _) combined
+
+end Wei.Reconstruction
